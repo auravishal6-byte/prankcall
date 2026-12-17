@@ -61,8 +61,6 @@ public class CallActivity extends Activity {
     private TextView tvSimLine;
     private TextView tvTimer;
     private TextView tvMuteLabel;
-    private CircleImageView photoAvatar;
-    private TextView initialsAvatar;
     private ImageView iconMute;
     private ImageView iconSpeaker;
 
@@ -79,7 +77,6 @@ public class CallActivity extends Activity {
     private int seconds;
     private String callerName = "Unknown";
     private String callerNumber = "";
-    private String photoUri;
     private String audioUri;
     private int iconColor;
 
@@ -95,7 +92,9 @@ public class CallActivity extends Activity {
     private final Runnable clockTicker = new Runnable() {
         @Override
         public void run() {
-            tvClock.setText(new SimpleDateFormat("h:mm", Locale.US).format(new Date()));
+            applyMetrics();
+
+        tvClock.setText(new SimpleDateFormat("h:mm", Locale.US).format(new Date()));
             handler.postDelayed(this, 30000);
         }
     };
@@ -133,27 +132,18 @@ public class CallActivity extends Activity {
         tvSimLine = findViewById(R.id.tvSimLine);
         tvTimer = findViewById(R.id.tvTimer);
         tvMuteLabel = findViewById(R.id.tvMuteLabel);
-        photoAvatar = findViewById(R.id.photoAvatar);
-        initialsAvatar = findViewById(R.id.initialsAvatar);
         iconMute = findViewById(R.id.iconMute);
         iconSpeaker = findViewById(R.id.iconSpeaker);
 
         Intent intent = getIntent();
         callerName = safe(intent.getStringExtra(EXTRA_NAME), "Unknown");
         callerNumber = safe(intent.getStringExtra(EXTRA_NUMBER), "");
-        photoUri = intent.getStringExtra(EXTRA_PHOTO);
         audioUri = intent.getStringExtra(EXTRA_AUDIO);
         int delay = intent.getIntExtra(EXTRA_DELAY, 0);
 
         tvNumber.setText(displayNumber(callerNumber));
         tvSub.setText(subLine(callerNumber));
         tvSimLine.setText(getString(R.string.sim_ringing));
-        initialsAvatar.setText(Ui.initials(callerName));
-        initialsAvatar.setBackground(Ui.avatar(this, callerName));
-
-        if (photoUri != null) {
-            loadPhoto(Uri.parse(photoUri));
-        }
 
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
 
@@ -184,6 +174,8 @@ public class CallActivity extends Activity {
             }
         });
 
+        applyMetrics();
+
         tvClock.setText(new SimpleDateFormat("h:mm", Locale.US).format(new Date()));
         handler.postDelayed(clockTicker, 30000);
 
@@ -192,6 +184,53 @@ public class CallActivity extends Activity {
         } else {
             startRinging();
         }
+    }
+
+    /** Sizes and margins taken from his dialer screenshot, as ratios of the screen. */
+    private void applyMetrics() {
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        float w = dm.widthPixels;
+        float h = dm.heightPixels;
+
+        tvNumber.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 0.0796f * w);
+        tvSub.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 0.036f * w);
+        tvSimLine.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 0.034f * w);
+        tvTimer.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 0.034f * w);
+        tvClock.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 0.030f * w);
+
+        View block = findViewById(R.id.tvNumber).getParent() instanceof View
+                ? (View) findViewById(R.id.tvNumber).getParent() : null;
+        if (block != null) {
+            block.setPadding(Math.round(0.155f * w), Math.round(0.030f * h),
+                    Math.round(0.03f * w), 0);
+        }
+
+        int btn = Math.round(0.15f * w);
+        btnAnswer.getLayoutParams().width = btn;
+        btnAnswer.getLayoutParams().height = btn;
+        btnDecline.getLayoutParams().width = btn;
+        btnDecline.getLayoutParams().height = btn;
+        btnEnd.getLayoutParams().width = btn;
+        btnEnd.getLayoutParams().height = btn;
+        btnAnswer.requestLayout();
+        btnDecline.requestLayout();
+        btnEnd.requestLayout();
+
+        TextView dl = findViewById(R.id.tvDeclineLabel);
+        TextView al = findViewById(R.id.tvAnswerLabel);
+        if (dl != null) {
+            dl.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 0.033f * w);
+        }
+        if (al != null) {
+            al.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 0.033f * w);
+        }
+
+        int icon = Math.round(0.100f * w);
+        iconMute.getLayoutParams().width = icon;
+        iconMute.getLayoutParams().height = icon;
+        iconSpeaker.getLayoutParams().width = icon;
+        iconSpeaker.getLayoutParams().height = icon;
+        tvMuteLabel.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 0.033f * w);
     }
 
     private static String safe(String value, String fallback) {
@@ -459,48 +498,5 @@ public class CallActivity extends Activity {
             voicePlayer.release();
             voicePlayer = null;
         }
-    }
-
-    private void loadPhoto(final Uri uri) {
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                Bitmap bm = null;
-                try {
-                    BitmapFactory.Options bounds = new BitmapFactory.Options();
-                    bounds.inJustDecodeBounds = true;
-                    InputStream in = getContentResolver().openInputStream(uri);
-                    BitmapFactory.decodeStream(in, null, bounds);
-                    if (in != null) {
-                        in.close();
-                    }
-                    int sample = 1;
-                    while (bounds.outWidth / (sample * 2) >= 400 && bounds.outHeight / (sample * 2) >= 400) {
-                        sample *= 2;
-                    }
-                    BitmapFactory.Options opts = new BitmapFactory.Options();
-                    opts.inSampleSize = sample;
-                    InputStream in2 = getContentResolver().openInputStream(uri);
-                    bm = BitmapFactory.decodeStream(in2, null, opts);
-                    if (in2 != null) {
-                        in2.close();
-                    }
-                } catch (Exception ignored) {
-                    bm = null;
-                }
-                final Bitmap bitmap = bm;
-                if (bitmap == null) {
-                    return;
-                }
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        photoAvatar.setBitmap(bitmap);
-                        photoAvatar.setVisibility(View.VISIBLE);
-                        initialsAvatar.setVisibility(View.GONE);
-                    }
-                });
-            }
-        }).start();
     }
 }

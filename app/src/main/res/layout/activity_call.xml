@@ -3,7 +3,7 @@
     android:id="@+id/callRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/call_panel">
+    android:background="@color/call_statusbar">
 
     <com.vishal.prankcall.CallBackdrop
         android:id="@+id/backdrop"
@@ -15,15 +15,15 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- fake status strip, so the screen reads like a real dialer -->
+        <!-- status strip: black text and icons, white on the left, over the yellow on the right -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingLeft="18dp"
-            android:paddingTop="8dp"
-            android:paddingRight="18dp">
+            android:paddingLeft="34dp"
+            android:paddingTop="10dp"
+            android:paddingRight="34dp">
 
             <TextView
                 android:id="@+id/tvClock"
@@ -31,7 +31,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:text="6:52"
-                android:textColor="@color/call_text"
+                android:textColor="#FF000000"
                 android:textSize="13sp" />
 
             <Space
@@ -58,7 +58,7 @@
                 android:layout_marginLeft="6dp"
                 android:fontFamily="sans-serif-medium"
                 android:text="4G"
-                android:textColor="@color/call_text_dim"
+                android:textColor="#FF000000"
                 android:textSize="10sp" />
 
             <ImageView
@@ -66,59 +66,35 @@
                 android:layout_height="15dp"
                 android:layout_marginLeft="5dp"
                 android:src="@drawable/ic_signal"
-                android:tint="@color/call_text" />
+                android:tint="#FF000000" />
 
             <ImageView
                 android:layout_width="15dp"
                 android:layout_height="15dp"
                 android:layout_marginLeft="4dp"
                 android:src="@drawable/ic_battery"
-                android:tint="@color/call_text" />
+                android:tint="#FF000000" />
         </LinearLayout>
 
-        <!-- caller block, shared by the ringing and the answered screen -->
+        <!-- caller block: left aligned, no avatar, number first -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
+            android:gravity="left"
             android:orientation="vertical"
-            android:paddingTop="26dp">
-
-            <FrameLayout
-                android:layout_width="66dp"
-                android:layout_height="66dp">
-
-                <TextView
-                    android:id="@+id/initialsAvatar"
-                    android:layout_width="66dp"
-                    android:layout_height="66dp"
-                    android:background="@drawable/bg_avatar"
-                    android:fontFamily="sans-serif-medium"
-                    android:gravity="center"
-                    android:text="P"
-                    android:textColor="#FFFFFF"
-                    android:textSize="24sp" />
-
-                <com.vishal.prankcall.CircleImageView
-                    android:id="@+id/photoAvatar"
-                    android:layout_width="66dp"
-                    android:layout_height="66dp"
-                    android:visibility="gone" />
-            </FrameLayout>
+            android:paddingLeft="60dp"
+            android:paddingTop="26dp"
+            android:paddingRight="24dp">
 
             <TextView
                 android:id="@+id/tvNumber"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
                 android:ellipsize="end"
                 android:fontFamily="sans-serif-black"
-                android:gravity="center"
                 android:maxLines="1"
-                android:paddingLeft="14dp"
-                android:paddingRight="14dp"
                 android:text="+919876543210"
-                android:textColor="@color/call_text"
+                android:textColor="#FF000000"
                 android:textSize="34sp" />
 
             <TextView
@@ -127,12 +103,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:ellipsize="end"
-                android:gravity="center"
+                android:fontFamily="sans-serif"
                 android:maxLines="1"
-                android:paddingLeft="14dp"
-                android:paddingRight="14dp"
                 android:text="+91 98765 43210   Mobile"
-                android:textColor="@color/call_text_dim"
+                android:textColor="#FF3C3C3C"
                 android:textSize="15sp" />
 
             <LinearLayout
@@ -162,7 +136,7 @@
                     android:layout_marginLeft="6dp"
                     android:fontFamily="sans-serif-medium"
                     android:text="@string/sim_ringing"
-                    android:textColor="@color/call_text"
+                    android:textColor="#FF000000"
                     android:textSize="15sp" />
 
                 <TextView
@@ -172,7 +146,7 @@
                     android:layout_marginLeft="6dp"
                     android:fontFamily="sans-serif-medium"
                     android:text="· 00:00"
-                    android:textColor="@color/call_text"
+                    android:textColor="#FF000000"
                     android:textSize="15sp"
                     android:visibility="gone" />
             </LinearLayout>
@@ -183,7 +157,6 @@
             android:layout_height="0dp"
             android:layout_weight="1">
 
-            <!-- ringing: Answer / Decline in the same visual language -->
             <LinearLayout
                 android:id="@+id/incomingState"
                 android:layout_width="match_parent"
@@ -209,7 +182,7 @@
                             android:id="@+id/btnDecline"
                             android:layout_width="74dp"
                             android:layout_height="74dp"
-                            android:background="@drawable/bg_circle_red"
+                            android:background="@drawable/bg_squircle_red"
                             android:clickable="true"
                             android:contentDescription="@string/decline"
                             android:focusable="true">
@@ -222,12 +195,13 @@
                         </FrameLayout>
 
                         <TextView
+                            android:id="@+id/tvDeclineLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
-                            android:fontFamily="sans-serif-medium"
+                            android:fontFamily="sans-serif"
                             android:text="@string/decline"
-                            android:textColor="@color/call_text"
+                            android:textColor="#FF000000"
                             android:textSize="13sp" />
                     </LinearLayout>
 
@@ -242,31 +216,31 @@
                             android:id="@+id/btnAnswer"
                             android:layout_width="74dp"
                             android:layout_height="74dp"
-                            android:background="@drawable/bg_circle_green"
+                            android:background="@drawable/bg_squircle_green"
                             android:clickable="true"
                             android:contentDescription="@string/answer"
                             android:focusable="true">
 
                             <ImageView
-                                android:layout_width="32dp"
-                                android:layout_height="32dp"
+                                android:layout_width="30dp"
+                                android:layout_height="30dp"
                                 android:layout_gravity="center"
                                 android:src="@drawable/ic_phone" />
                         </FrameLayout>
 
                         <TextView
+                            android:id="@+id/tvAnswerLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
-                            android:fontFamily="sans-serif-medium"
+                            android:fontFamily="sans-serif"
                             android:text="@string/answer"
-                            android:textColor="@color/call_text"
+                            android:textColor="#FF000000"
                             android:textSize="13sp" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- answered: the action grid from the reference -->
             <LinearLayout
                 android:id="@+id/inCallState"
                 android:layout_width="match_parent"
@@ -275,7 +249,7 @@
                 android:orientation="vertical"
                 android:paddingLeft="14dp"
                 android:paddingRight="14dp"
-                android:paddingBottom="14dp"
+                android:paddingBottom="16dp"
                 android:visibility="gone">
 
                 <LinearLayout
@@ -291,8 +265,8 @@
                         android:orientation="vertical">
 
                         <ImageView
-                            android:layout_width="26dp"
-                            android:layout_height="26dp"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
                             android:src="@drawable/ic_notes"
                             android:tint="@color/call_icon" />
 
@@ -300,8 +274,9 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
+                            android:fontFamily="sans-serif"
                             android:text="@string/lbl_notes"
-                            android:textColor="@color/call_text"
+                            android:textColor="#FF000000"
                             android:textSize="12sp" />
                     </LinearLayout>
 
@@ -313,8 +288,8 @@
                         android:orientation="vertical">
 
                         <ImageView
-                            android:layout_width="26dp"
-                            android:layout_height="26dp"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
                             android:src="@drawable/ic_add_call"
                             android:tint="@color/call_icon_dim" />
 
@@ -322,6 +297,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
+                            android:fontFamily="sans-serif"
                             android:text="@string/lbl_add_call"
                             android:textColor="@color/call_icon_dim"
                             android:textSize="12sp" />
@@ -340,18 +316,19 @@
 
                         <ImageView
                             android:id="@+id/iconMute"
-                            android:layout_width="26dp"
-                            android:layout_height="26dp"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
                             android:src="@drawable/ic_mic"
-                            android:tint="@color/call_icon" />
+                            android:tint="@color/call_icon_dim" />
 
                         <TextView
                             android:id="@+id/tvMuteLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
+                            android:fontFamily="sans-serif"
                             android:text="@string/mute"
-                            android:textColor="@color/call_text"
+                            android:textColor="@color/call_icon_dim"
                             android:textSize="12sp" />
                     </LinearLayout>
                 </LinearLayout>
@@ -370,8 +347,8 @@
                         android:orientation="vertical">
 
                         <ImageView
-                            android:layout_width="26dp"
-                            android:layout_height="26dp"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
                             android:src="@drawable/ic_record"
                             android:tint="@color/call_icon" />
 
@@ -379,8 +356,9 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
+                            android:fontFamily="sans-serif"
                             android:text="@string/lbl_record"
-                            android:textColor="@color/call_text"
+                            android:textColor="#FF000000"
                             android:textSize="12sp" />
                     </LinearLayout>
 
@@ -392,8 +370,8 @@
                         android:orientation="vertical">
 
                         <ImageView
-                            android:layout_width="26dp"
-                            android:layout_height="26dp"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
                             android:src="@drawable/ic_contacts"
                             android:tint="@color/call_icon_dim" />
 
@@ -401,6 +379,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
+                            android:fontFamily="sans-serif"
                             android:text="@string/lbl_contacts"
                             android:textColor="@color/call_icon_dim"
                             android:textSize="12sp" />
@@ -414,8 +393,8 @@
                         android:orientation="vertical">
 
                         <ImageView
-                            android:layout_width="26dp"
-                            android:layout_height="26dp"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
                             android:src="@drawable/ic_hold"
                             android:tint="@color/call_icon_dim" />
 
@@ -423,6 +402,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
+                            android:fontFamily="sans-serif"
                             android:text="@string/lbl_hold"
                             android:textColor="@color/call_icon_dim"
                             android:textSize="12sp" />
@@ -444,8 +424,8 @@
                         android:orientation="vertical">
 
                         <ImageView
-                            android:layout_width="26dp"
-                            android:layout_height="26dp"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
                             android:src="@drawable/ic_keypad"
                             android:tint="@color/call_icon" />
                     </LinearLayout>
@@ -460,8 +440,8 @@
                         <FrameLayout
                             android:id="@+id/btnEnd"
                             android:layout_width="74dp"
-                            android:layout_height="52dp"
-                            android:background="@drawable/bg_end_pill"
+                            android:layout_height="74dp"
+                            android:background="@drawable/bg_squircle_red"
                             android:clickable="true"
                             android:contentDescription="@string/end_call"
                             android:focusable="true">
@@ -487,8 +467,8 @@
 
                         <ImageView
                             android:id="@+id/iconSpeaker"
-                            android:layout_width="26dp"
-                            android:layout_height="26dp"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
                             android:src="@drawable/ic_speaker"
                             android:tint="@color/call_icon" />
                     </LinearLayout>
@@ -503,18 +483,17 @@
                     android:gravity="center"
                     android:letterSpacing="0.1"
                     android:text="@string/prank_line"
-                    android:textColor="@color/call_text_dim"
+                    android:textColor="@color/call_icon_dim"
                     android:textSize="9sp" />
             </LinearLayout>
         </FrameLayout>
     </LinearLayout>
 
-    <!-- countdown before the phone starts ringing -->
     <LinearLayout
         android:id="@+id/countdownState"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/call_panel"
+        android:background="@color/call_statusbar"
         android:gravity="center"
         android:orientation="vertical"
         android:visibility="gone">
@@ -525,7 +504,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-black"
             android:text="5"
-            android:textColor="@color/call_text"
+            android:textColor="#FF000000"
             android:textSize="96sp" />
 
         <TextView
@@ -534,7 +513,7 @@
             android:layout_marginTop="6dp"
             android:fontFamily="sans-serif-medium"
             android:text="@string/countdown_label"
-            android:textColor="@color/call_text_dim"
+            android:textColor="#FF3C3C3C"
             android:textSize="14sp" />
     </LinearLayout>
 </FrameLayout>

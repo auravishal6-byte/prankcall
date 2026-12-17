@@ -35,18 +35,20 @@ public class CallBackdrop extends View {
         if (w <= 0 || h <= 0) {
             return;
         }
+        // measured from his dialer screenshot: left edge slopes, bottom edge runs down-right
         band.reset();
-        band.moveTo(0f, 0f);
+        band.moveTo(w * 0.226f, 0f);
         band.lineTo(w, 0f);
-        band.lineTo(w, h * 0.395f);
-        band.lineTo(w * 0.56f, h * 0.445f);
-        band.lineTo(0f, h * 0.365f);
+        band.lineTo(w, h * 0.373f);
+        band.lineTo(w * 0.556f, h * 0.373f);
+        band.lineTo(w * 0.152f, h * 0.204f);
         band.close();
 
         panel.reset();
-        panel.moveTo(0f, h * 0.455f);
-        panel.lineTo(w * 0.34f, h * 0.412f);
-        panel.lineTo(w, h * 0.452f);
+        panel.moveTo(0f, h * 0.418f);
+        panel.lineTo(w * 0.20f, h * 0.390f);
+        panel.lineTo(w * 0.70f, h * 0.585f);
+        panel.lineTo(w, h * 0.60f);
         panel.lineTo(w, h);
         panel.lineTo(0f, h);
         panel.close();

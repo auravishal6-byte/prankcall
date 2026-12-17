@@ -4,8 +4,8 @@
 set -euo pipefail
 
 REPO="${GITHUB_REPOSITORY:-auravishal6-byte/prankcall}"
-VERSION=1.1
-TAG=v1.1
+VERSION=1.2
+TAG=v1.2
 APK=app/build/outputs/apk/debug/app-debug.apk
 OUT="PrankCall-v${VERSION}.apk"
 
