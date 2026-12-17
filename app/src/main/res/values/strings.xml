@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PrankCall</string>
+    <string name="tagline">Fake call. Asli drama.</string>
+    <string name="made_by">MADE BY VISHAL</string>
+    <string name="made_by_footer">Made by Vishal</string>
+    <string name="hero_title">Caller</string>
+    <string name="pick_photo">Photo lagao</string>
+    <string name="change_photo">Photo badlo</string>
+    <string name="label_name">Caller ka naam</string>
+    <string name="hint_name">Jaise: Papa, Boss, GF 😂</string>
+    <string name="label_number">Number (jo dikhega)</string>
+    <string name="hint_number">+91 98765 43210</string>
+    <string name="label_when">Call kab aaye?</string>
+    <string name="chip_now">Abhi</string>
+    <string name="chip_5">5 sec</string>
+    <string name="chip_10">10 sec</string>
+    <string name="chip_30">30 sec</string>
+    <string name="chip_custom">Custom</string>
+    <string name="hint_custom">Second</string>
+    <string name="label_audio">Awaaz (optional)</string>
+    <string name="audio_none">Koi file nahi chuni</string>
+    <string name="audio_picked">File chuni gayi</string>
+    <string name="audio_pick">Chuno</string>
+    <string name="start">Start Prank Call</string>
+    <string name="disclaimer">Ye app sirf tumhare phone pe ring karta hai. Koi asli call nahi jaati, kisi doosre ke phone pe kuch nahi bajta, aur koi internet ya call permission nahi maangi gayi hai. Volume on rakho.</string>
+    <string name="incoming_call">Incoming call…</string>
+    <string name="answer">Answer</string>
+    <string name="decline">Decline</string>
+    <string name="end_call">End</string>
+    <string name="mute">Mute</string>
+    <string name="unmute">Unmute</string>
+    <string name="speaker">Speaker</string>
+    <string name="speaker_off">Speaker off</string>
+    <string name="prank_tag">PRANK</string>
+    <string name="in_call">In call</string>
+    <string name="countdown_label">Call aa rahi hai…</string>
+    <string name="unknown_number">Number hidden</string>
+    <string name="err_name">Naam daalo bhai 🙂</string>
+    <string name="err_no_picker">Phone me file picker nahi mila</string>
+    <string name="err_audio">Ye audio file baj nahi payi</string>
+</resources>

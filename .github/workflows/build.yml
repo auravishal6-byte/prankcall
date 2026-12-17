@@ -1,0 +1,32 @@
+name: Build PrankCall APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack source
+        run: |
+          if [ -f prankcall-src.zip ]; then
+            unzip -o -q prankcall-src.zip -d .
+            rm -f prankcall-src.zip
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.9'
+      - name: Build, report and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .ci/build.sh
