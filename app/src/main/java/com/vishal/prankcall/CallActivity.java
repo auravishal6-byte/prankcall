@@ -19,20 +19,24 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.telephony.TelephonyManager;
 import android.view.View;
 import android.view.WindowManager;
-import android.view.animation.LinearInterpolator;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.InputStream;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * The fake call itself: a countdown, then a ringing incoming-call screen, then a fake in-call
  * screen with a running timer. Nothing here touches telephony - it is a local screen and sound.
+ * The look follows his Vivo dialer: yellow band with the number, grey panel with the controls.
  */
 public class CallActivity extends Activity {
 
@@ -50,19 +54,17 @@ public class CallActivity extends Activity {
     private View btnEnd;
     private View btnMute;
     private View btnSpeaker;
-    private View pulse1;
-    private View pulse2;
     private TextView tvCountdown;
-    private TextView tvState;
-    private TextView tvInCallName;
+    private TextView tvClock;
+    private TextView tvNumber;
+    private TextView tvSub;
+    private TextView tvSimLine;
     private TextView tvTimer;
     private TextView tvMuteLabel;
-    private TextView tvSpeakerLabel;
-    private CircleImageView photoIncoming;
-    private CircleImageView photoInCall;
-    private TextView initialsIncoming;
-    private TextView initialsInCall;
+    private CircleImageView photoAvatar;
+    private TextView initialsAvatar;
     private ImageView iconMute;
+    private ImageView iconSpeaker;
 
     private MediaPlayer ringPlayer;
     private MediaPlayer voicePlayer;
@@ -79,13 +81,22 @@ public class CallActivity extends Activity {
     private String callerNumber = "";
     private String photoUri;
     private String audioUri;
+    private int iconColor;
 
     private final Runnable ticker = new Runnable() {
         @Override
         public void run() {
             seconds++;
-            tvTimer.setText(Ui.clock(seconds));
+            tvTimer.setText("· " + Ui.clock(seconds));
             handler.postDelayed(this, 1000);
+        }
+    };
+
+    private final Runnable clockTicker = new Runnable() {
+        @Override
+        public void run() {
+            tvClock.setText(new SimpleDateFormat("h:mm", Locale.US).format(new Date()));
+            handler.postDelayed(this, 30000);
         }
     };
 
@@ -94,10 +105,18 @@ public class CallActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_call);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_FULLSCREEN);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(true);
             setTurnScreenOn(true);
         }
+
+        iconColor = getResources().getColor(R.color.call_icon, getTheme());
+
+        CallBackdrop backdrop = findViewById(R.id.backdrop);
+        backdrop.setColors(getResources().getColor(R.color.call_band, getTheme()),
+                getResources().getColor(R.color.call_panel, getTheme()));
 
         countdownState = findViewById(R.id.countdownState);
         incomingState = findViewById(R.id.incomingState);
@@ -107,19 +126,17 @@ public class CallActivity extends Activity {
         btnEnd = findViewById(R.id.btnEnd);
         btnMute = findViewById(R.id.btnMute);
         btnSpeaker = findViewById(R.id.btnSpeaker);
-        pulse1 = findViewById(R.id.pulse1);
-        pulse2 = findViewById(R.id.pulse2);
         tvCountdown = findViewById(R.id.tvCountdown);
-        tvState = findViewById(R.id.tvState);
-        tvInCallName = findViewById(R.id.tvInCallName);
+        tvClock = findViewById(R.id.tvClock);
+        tvNumber = findViewById(R.id.tvNumber);
+        tvSub = findViewById(R.id.tvSub);
+        tvSimLine = findViewById(R.id.tvSimLine);
         tvTimer = findViewById(R.id.tvTimer);
         tvMuteLabel = findViewById(R.id.tvMuteLabel);
-        tvSpeakerLabel = findViewById(R.id.tvSpeakerLabel);
-        photoIncoming = findViewById(R.id.photoIncoming);
-        photoInCall = findViewById(R.id.photoInCall);
-        initialsIncoming = findViewById(R.id.initialsIncoming);
-        initialsInCall = findViewById(R.id.initialsInCall);
+        photoAvatar = findViewById(R.id.photoAvatar);
+        initialsAvatar = findViewById(R.id.initialsAvatar);
         iconMute = findViewById(R.id.iconMute);
+        iconSpeaker = findViewById(R.id.iconSpeaker);
 
         Intent intent = getIntent();
         callerName = safe(intent.getStringExtra(EXTRA_NAME), "Unknown");
@@ -128,13 +145,11 @@ public class CallActivity extends Activity {
         audioUri = intent.getStringExtra(EXTRA_AUDIO);
         int delay = intent.getIntExtra(EXTRA_DELAY, 0);
 
-        ((TextView) findViewById(R.id.tvCallerName)).setText(callerName);
-        ((TextView) findViewById(R.id.tvCallerNumber)).setText(callerNumber);
-        tvInCallName.setText(callerName);
-        initialsIncoming.setText(Ui.initials(callerName));
-        initialsInCall.setText(Ui.initials(callerName));
-        initialsIncoming.setBackground(Ui.avatar(this, callerName));
-        initialsInCall.setBackground(Ui.avatar(this, callerName));
+        tvNumber.setText(displayNumber(callerNumber));
+        tvSub.setText(subLine(callerNumber));
+        tvSimLine.setText(getString(R.string.sim_ringing));
+        initialsAvatar.setText(Ui.initials(callerName));
+        initialsAvatar.setBackground(Ui.avatar(this, callerName));
 
         if (photoUri != null) {
             loadPhoto(Uri.parse(photoUri));
@@ -169,6 +184,9 @@ public class CallActivity extends Activity {
             }
         });
 
+        tvClock.setText(new SimpleDateFormat("h:mm", Locale.US).format(new Date()));
+        handler.postDelayed(clockTicker, 30000);
+
         if (delay > 0) {
             startCountdown(delay);
         } else {
@@ -178,6 +196,47 @@ public class CallActivity extends Activity {
 
     private static String safe(String value, String fallback) {
         return value == null || value.length() == 0 ? fallback : value;
+    }
+
+    /** "+918871839311" style: digits only, with the country code kept in front. */
+    private static String displayNumber(String raw) {
+        String digits = raw.replaceAll("[^0-9+]", "");
+        if (digits.length() == 0) {
+            return raw;
+        }
+        return digits.startsWith("+") ? digits : "+" + digits;
+    }
+
+    /** "+91 88718 39311   Carrier" line, like the dialer shows under the number. */
+    private String subLine(String raw) {
+        String digits = raw.replaceAll("[^0-9]", "");
+        String pretty;
+        if (digits.length() == 10) {
+            pretty = "+91 " + digits.substring(0, 5) + " " + digits.substring(5);
+        } else if (digits.length() == 12 && digits.startsWith("91")) {
+            pretty = "+91 " + digits.substring(2, 7) + " " + digits.substring(7);
+        } else if (digits.length() == 11 && digits.startsWith("0")) {
+            pretty = "+91 " + digits.substring(1, 6) + " " + digits.substring(6);
+        } else {
+            pretty = displayNumber(raw);
+        }
+        return pretty + "   " + carrierName();
+    }
+
+    /** The SIM's own carrier name needs no permission; falls back to a plain label. */
+    private String carrierName() {
+        try {
+            TelephonyManager tm = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
+            if (tm != null) {
+                String name = tm.getSimOperatorName();
+                if (name != null && name.trim().length() > 0) {
+                    return name.trim();
+                }
+            }
+        } catch (Exception ignored) {
+            // fall through to the plain label
+        }
+        return getString(R.string.carrier_fallback);
     }
 
     private void startCountdown(final int secondsLeft) {
@@ -195,7 +254,6 @@ public class CallActivity extends Activity {
                 }
                 int left = secondsLeft - 1;
                 if (left <= 0) {
-                    countdownState.animate().alpha(0f).setDuration(180).start();
                     countdownState.setVisibility(View.GONE);
                     startRinging();
                 } else {
@@ -217,8 +275,6 @@ public class CallActivity extends Activity {
         incomingState.setVisibility(View.VISIBLE);
         incomingState.setAlpha(0f);
         incomingState.animate().alpha(1f).setDuration(240).start();
-        tvState.setText(R.string.incoming_call);
-        tvState.setAlpha(1f);
 
         Uri ringtone = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
         if (ringtone == null) {
@@ -243,7 +299,6 @@ public class CallActivity extends Activity {
             }
         }
         startVibration();
-        startPulse();
         breathe(btnAnswer);
     }
 
@@ -262,33 +317,6 @@ public class CallActivity extends Activity {
         } catch (Exception ignored) {
             // Vibration is a nice-to-have.
         }
-    }
-
-    private void startPulse() {
-        pulse1.setVisibility(View.VISIBLE);
-        pulse2.setVisibility(View.VISIBLE);
-        animators.add(pulse(pulse1, 0L));
-        animators.add(pulse(pulse2, 900L));
-        ObjectAnimator wobble = ObjectAnimator.ofPropertyValuesHolder(tvState,
-                PropertyValuesHolder.ofFloat(View.ALPHA, 1f, 0.45f, 1f));
-        wobble.setDuration(1600);
-        wobble.setRepeatCount(ValueAnimator.INFINITE);
-        wobble.setInterpolator(new LinearInterpolator());
-        wobble.start();
-        animators.add(wobble);
-    }
-
-    private ObjectAnimator pulse(View view, long startDelay) {
-        ObjectAnimator anim = ObjectAnimator.ofPropertyValuesHolder(view,
-                PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.5f),
-                PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.5f),
-                PropertyValuesHolder.ofFloat(View.ALPHA, 0.5f, 0f));
-        anim.setDuration(1800);
-        anim.setStartDelay(startDelay);
-        anim.setRepeatCount(ValueAnimator.INFINITE);
-        anim.setInterpolator(new LinearInterpolator());
-        anim.start();
-        return anim;
     }
 
     private void breathe(View view) {
@@ -324,7 +352,9 @@ public class CallActivity extends Activity {
         inCallState.setVisibility(View.VISIBLE);
         inCallState.setAlpha(0f);
         inCallState.animate().alpha(1f).setDuration(220).start();
-        tvTimer.setText(Ui.clock(0));
+        tvSimLine.setText(getString(R.string.sim_label));
+        tvTimer.setVisibility(View.VISIBLE);
+        tvTimer.setText("· " + Ui.clock(0));
         handler.postDelayed(ticker, 1000);
         startVoice();
     }
@@ -352,10 +382,9 @@ public class CallActivity extends Activity {
 
     private void toggleMute() {
         muted = !muted;
-        btnMute.setSelected(muted);
         tvMuteLabel.setText(muted ? R.string.unmute : R.string.mute);
         iconMute.setImageResource(muted ? R.drawable.ic_mic_off : R.drawable.ic_mic);
-        iconMute.setColorFilter(muted ? 0xFF0B1220 : 0xFFFFFFFF);
+        iconMute.setColorFilter(muted ? 0xFFEF4444 : iconColor);
         if (voicePlayer != null) {
             voicePlayer.setVolume(muted ? 0f : 1f, muted ? 0f : 1f);
         }
@@ -364,10 +393,7 @@ public class CallActivity extends Activity {
     @SuppressWarnings("deprecation")
     private void toggleSpeaker() {
         speakerOn = !speakerOn;
-        btnSpeaker.setSelected(speakerOn);
-        tvSpeakerLabel.setText(speakerOn ? R.string.speaker_off : R.string.speaker);
-        ImageView icon = findViewById(R.id.iconSpeaker);
-        icon.setColorFilter(speakerOn ? 0xFF0B1220 : 0xFFFFFFFF);
+        iconSpeaker.setColorFilter(speakerOn ? 0xFF22C55E : iconColor);
         if (audioManager != null) {
             try {
                 audioManager.setSpeakerphoneOn(speakerOn);
@@ -469,12 +495,9 @@ public class CallActivity extends Activity {
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
-                        photoIncoming.setBitmap(bitmap);
-                        photoInCall.setBitmap(bitmap);
-                        photoIncoming.setVisibility(View.VISIBLE);
-                        photoInCall.setVisibility(View.VISIBLE);
-                        initialsIncoming.setVisibility(View.GONE);
-                        initialsInCall.setVisibility(View.GONE);
+                        photoAvatar.setBitmap(bitmap);
+                        photoAvatar.setVisibility(View.VISIBLE);
+                        initialsAvatar.setVisibility(View.GONE);
                     }
                 });
             }

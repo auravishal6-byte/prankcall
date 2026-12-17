@@ -39,4 +39,13 @@
     <string name="err_name">Naam daalo bhai 🙂</string>
     <string name="err_no_picker">Phone me file picker nahi mila</string>
     <string name="err_audio">Ye audio file baj nahi payi</string>
+    <string name="sim_ringing">SIM 1 Ringing</string>
+    <string name="sim_label">SIM 1</string>
+    <string name="lbl_notes">Notes</string>
+    <string name="lbl_add_call">Add call</string>
+    <string name="lbl_record">Record</string>
+    <string name="lbl_contacts">Contacts</string>
+    <string name="lbl_hold">Hold</string>
+    <string name="prank_line">PRANK · koi asli call nahi</string>
+    <string name="carrier_fallback">Mobile</string>
 </resources>

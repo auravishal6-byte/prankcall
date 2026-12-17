@@ -25,13 +25,13 @@ Decline ya End dabao to sab band.
 | Photo | gallery se (optional) — na do to naam ke initials dikhte hain |
 | Delay | Abhi / 5s / 10s / 30s / custom seconds |
 | Awaaz | koi audio file (optional), answer karne pe loop me bajti hai |
-| Incoming screen | ringtone + vibration, Answer / Decline |
-| In-call screen | running timer, Mute, Speaker, End, PRANK tag |
+| Incoming screen | ringtone + vibration, Answer / Decline, Vivo dialer style yellow band with the number, fake status strip |
+| In-call screen | dialer-style grey panel: Notes, Add call, Mute / Record, Contacts, Hold / keypad, red end pill, speaker; running timer; PRANK line |
 | Dark / light | phone ki theme follow karta hai |
 
 ## Install
 
-1. Release se `PrankCall-v1.0.apk` download karo.
+1. Release se `PrankCall-v1.1.apk` download karo.
 2. File manager se kholo. Play Protect aaye to "Scan app" karke install karo.
 3. Settings → Apps → PrankCall → Notifications/Volume ki zaroorat nahi; bas phone ki **volume on** rakho.
 
