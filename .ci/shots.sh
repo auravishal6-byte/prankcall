@@ -1,28 +1,14 @@
 #!/usr/bin/env bash
-# Best effort: boot an emulator, install the APK, tap through the three screens and keep the
-# screenshots on a branch. Never fails the build.
+# Runs on an already booted emulator (the emulator action provides it).
 set -uo pipefail
-
 APK=app/build/outputs/apk/debug/app-debug.apk
-IMG="system-images;android-34;google_apis;x86_64"
-
-yes | sdkmanager --licenses >/dev/null 2>&1 || true
-sdkmanager --install "platform-tools" "emulator" "$IMG" >/dev/null 2>&1 || { echo "sdk install failed"; exit 1; }
-echo no | avdmanager create avd -n pc -k "$IMG" -d pixel_5 --force >/dev/null 2>&1 || { echo "avd failed"; exit 1; }
-nohup emulator -avd pc -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel auto >/tmp/emu.log 2>&1 &
-adb wait-for-device
-for _ in $(seq 1 100); do
-  [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
-  sleep 3
-done
-if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" != "1" ]; then
-  echo "emulator did not boot"; tail -20 /tmp/emu.log; exit 1
-fi
-adb install -r "$APK" || { echo "install failed"; exit 1; }
 mkdir -p docs/screens
+
+adb install -r "$APK" || { echo "install failed"; exit 1; }
 adb shell am start -n com.vishal.prankcall/.MainActivity >/dev/null
-sleep 7
+sleep 8
 adb exec-out screencap -p > docs/screens/1-start.png
+echo "shot 1 done"
 
 tap_for() {
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
@@ -56,14 +42,16 @@ PY
 tap_for "Start Prank Call"
 sleep 4
 adb exec-out screencap -p > docs/screens/2-incoming.png
+echo "shot 2 done"
 tap_for "Answer"
 sleep 5
 adb exec-out screencap -p > docs/screens/3-incall.png
+echo "shot 3 done"
 
 git config user.name "PrankCall Bot"
 git config user.email "actions@users.noreply.github.com"
 git checkout -B shots
-git add docs/screens
+git add -f docs/screens
 git commit -m "Emulator screenshots" || true
 git push -f origin shots || true
 echo "SHOTS_OK"
